@@ -10,8 +10,8 @@ jobs:
         database: [postgresql, mysql]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
       - run: dotnet restore --locked-mode
@@ -22,7 +22,7 @@ jobs:
       - run: dotnet test tests/ModularBackend.ContractTests -c Release --no-build
       - run: dotnet list package --vulnerable --include-transitive
       - run: pwsh -File scripts/verify-initializer.ps1 -Database ${{ matrix.database }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: openapi-${{ matrix.os }}-${{ matrix.database }}
           path: artifacts/openapi
@@ -64,8 +64,8 @@ jobs:
       Upload__AccessKey: ci-fixture
       Upload__SecretKey: ci-fixture-password
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
       - name: Start isolated S3 fixture
@@ -76,7 +76,7 @@ jobs:
       - run: dotnet restore --locked-mode
       - run: dotnet test tests/ModularBackend.IntegrationTests -c Release --no-restore --logger trx
       - run: docker build -t modular-net-${{ matrix.database }}:ci .
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: runtime-results-${{ matrix.database }}
