@@ -2,7 +2,7 @@
 
 ## Codebase Map
 
-Use PascalCase for types, filenames, and public members, an `I` prefix for interfaces, and the `Async` suffix for asynchronous methods. Keep `CancellationToken` flowing through async I/O. In generated projects, use the configured namespace in place of `ModularBackend` in the paths below.
+Use PascalCase for types, filenames, and public members, an `I` prefix for interfaces, and the `Async` suffix for asynchronous methods. Keep `CancellationToken` flowing through async I/O. The paths below use the .NET project namespace.
 
 - **Register endpoints and apply API policy**. `src/ModularBackend.Api/Program.cs`, `Endpoints/EndpointRegistry.cs` (`EndpointRegistry`, `EndpointAttribute`), and `Controllers/` in the API project.
 - **Add a use case or a port**. `src/ModularBackend.Application/Abstractions.cs` defines ports. Place domain entities in `src/ModularBackend.Domain` and provider adapters in `src/ModularBackend.Infrastructure`.
