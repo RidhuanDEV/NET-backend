@@ -32,7 +32,11 @@ public sealed record AuthTokensResult(
     string? RefreshToken,
     string TokenType,
     int ExpiresIn
-);
+)
+{
+    // Shared field name across the template family. AccessToken stays for existing clients.
+    public string Token => AccessToken;
+}
 
 public sealed record RefreshRequest(string RefreshToken);
 
@@ -93,11 +97,37 @@ public sealed record UserProjection(
 
 public sealed record AuthUserResult(
     Guid Id,
-    string Email
+    string Email,
     // @feature:rbac:start
-    ,
-    Guid RoleId
+    Guid RoleId,
+    // @feature:rbac:end
+    DateTimeOffset CreatedAt,
+    DateTimeOffset UpdatedAt
+);
+
+// What every authenticated request needs to know about its caller.
+public sealed record ActiveUser(
+    // @feature:rbac:start
+    Guid RoleId,
+    // @feature:rbac:end
+    string Email
+);
+
+// @feature:rbac:start
+public sealed record RoleGrants(IReadOnlyList<string> Permissions);
+
 // @feature:rbac:end
+
+// Permissions are live grants for showing or hiding UI. Every endpoint still checks access.
+public sealed record CurrentUserResult(
+    Guid Id,
+    string Email,
+    // @feature:rbac:start
+    Guid RoleId,
+    IReadOnlyList<string> Permissions,
+    // @feature:rbac:end
+    DateTimeOffset CreatedAt,
+    DateTimeOffset UpdatedAt
 );
 
 // @feature:auth:end
@@ -114,13 +144,14 @@ public sealed record FileResult(
 // @feature:uploads:end
 
 // @feature:notifications:start
+// ReadAt stays in the body as null for unread items, matching the stream and the OpenAPI schema.
 public sealed record NotificationResult(
     Guid Id,
     Guid RecipientId,
     string Title,
     string Body,
     string EmailStatus,
-    DateTimeOffset? ReadAt,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.Never)] DateTimeOffset? ReadAt,
     DateTimeOffset CreatedAt
 );
 
