@@ -669,6 +669,10 @@ public sealed class BackendService(
             throw new ApiException(400, "Invalid pagination");
         if (query.OrderBy is not (null or "asc" or "desc"))
             throw new ApiException(400, "Invalid orderBy");
+        if (query.SortBy is not (null or "email" or "createdAt" or "updatedAt"))
+            throw new ApiException(400, "Invalid sortBy");
+        if (query.Search?.Length > 255)
+            throw new ApiException(400, "Invalid search");
         var fields = (query.Fields ?? "")
             .Split(',')
             .Select(f => f.Trim())
