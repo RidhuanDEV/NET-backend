@@ -105,6 +105,18 @@ public sealed record AuthUserResult(
     DateTimeOffset UpdatedAt
 );
 
+// Permissions are live grants for showing or hiding UI. Every endpoint still checks access.
+public sealed record CurrentUserResult(
+    Guid Id,
+    string Email,
+    // @feature:rbac:start
+    Guid RoleId,
+    IReadOnlyList<string> Permissions,
+    // @feature:rbac:end
+    DateTimeOffset CreatedAt,
+    DateTimeOffset UpdatedAt
+);
+
 // @feature:auth:end
 
 // @feature:uploads:start

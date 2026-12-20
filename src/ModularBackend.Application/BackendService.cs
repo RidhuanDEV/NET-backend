@@ -639,8 +639,22 @@ public sealed class BackendService(
         // @feature:audit:end
     }
 
-    public async Task<AuthUserResult> MeAsync(Guid id, CancellationToken ct) =>
-        AuthMap(await store.UserAsync(id, ct) ?? throw new ApiException(404, "User not found"));
+    public async Task<CurrentUserResult> MeAsync(Guid id, CancellationToken ct)
+    {
+        var user = await store.UserAsync(id, ct) ?? throw new ApiException(404, "User not found");
+        return new(
+            user.Id,
+            user.Email,
+            // @feature:rbac:start
+            user.RoleId,
+            user.Role.Permissions.Select(p => p.Permission.Name)
+                .Order(StringComparer.Ordinal)
+                .ToArray(),
+            // @feature:rbac:end
+            user.CreatedAt,
+            user.UpdatedAt
+        );
+    }
 
     public async Task<UserResult> UserAsync(Guid id, CancellationToken ct) =>
         Map(await store.UserAsync(id, ct) ?? throw new ApiException(404, "User not found"));
